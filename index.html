@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dịch Vụ Tư Vấn Pháp Luật</title>
+    <style>
+        :root { --primary-color: #1a2a6c; --gold: #b8860b; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; background-color: #f4f4f4; color: #333; margin: 0; padding: 20px; }
+        .container { max-width: 600px; margin: auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border-top: 5px solid var(--primary-color); }
+        h2 { text-align: center; color: var(--primary-color); }
+        .section { margin-bottom: 20px; }
+        label { font-weight: bold; display: block; margin-bottom: 8px; color: #555; }
+        select, input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; font-size: 16px; }
+        .price-box { background: #fffde7; padding: 15px; border-left: 4px solid var(--gold); margin-top: 10px; border-radius: 4px; }
+        .hidden { display: none; }
+        button { width: 100%; background: var(--primary-color); color: white; border: none; padding: 15px; font-size: 18px; border-radius: 6px; cursor: pointer; transition: 0.3s; margin-top: 20px; font-weight: bold; }
+        button:hover { background: #b21f1f; }
+        #status { text-align: center; margin-top: 20px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Yêu Cầu Dịch Vụ Pháp Lý</h2>
+    
+    <form id="legalForm" action="https://formspree.io/f/xbdqnwvg" method="POST">
+        
+        <div class="section">
+            <label>Mục 1: Hình thức dịch vụ</label>
+            <select id="muc1" name="HinhThuc" onchange="updateMuc3()" required>
+                <option value="">-- Chọn hình thức --</option>
+                <option value="tu-van">Tư vấn</option>
+                <option value="viet-don">Viết đơn</option>
+            </select>
+        </div>
+
+        <div class="section">
+            <label>Mục 2: Lĩnh vực pháp luật</label>
+            <select id="muc2" name="LinhVuc" required>
+                <option value="">-- Chọn lĩnh vực --</option>
+                <option value="Hôn nhân">Hôn nhân</option>
+                <option value="Tranh chấp">Tranh chấp</option>
+                <option value="Thừa kế">Thừa kế</option>
+                <option value="Đất đai">Đất đai</option>
+                <option value="Tố giác tội phạm">Tố giác tội phạm</option>
+                <option value="Làm hồ sơ">Làm hồ sơ</option>
+            </select>
+        </div>
+
+        <div id="section-muc3" class="section hidden">
+            <label>Mục 3: Chi tiết & Giá</label>
+            <select id="muc3" name="Gói_Chi_Tiết" onchange="checkPrice()" required></select>
+            <div id="priceDisplay" class="price-box hidden">
+                <strong>Thông báo: </strong> <span id="priceValue"></span>
+            </div>
+        </div>
+
+        <div class="section">
+            <hr>
+            <label>Họ và tên khách hàng</label>
+            <input type="text" name="HoTen" placeholder="Nhập tên..." required>
+            
+            <label style="margin-top:15px;">Thông tin liên hệ (TikTok / Email)</label>
+            <input type="text" name="LienHe" placeholder="Link TikTok hoặc Email..." required>
+        </div>
+
+        <button type="submit" id="submitBtn">Gửi yêu cầu</button>
+    </form>
+    
+    <div id="status"></div>
+</div>
+
+<script>
+    const muc3Data = {
+        'viet-don': [
+            {t: "Mẫu đơn (20k)", v: "Mẫu đơn - 20k"},
+            {t: "Hướng dẫn + Mẫu đơn (100k)", v: "Hướng dẫn + Mẫu đơn - 100k"},
+            {t: "Viết đơn (Liên hệ trực tiếp 'xưa nay có gì')", v: "Viết đơn - Liên hệ trực tiếp"}
+        ],
+        'tu-van': [
+            {t: "Tư vấn tin nhắn đơn giản (50k)", v: "Tin nhắn - 50k"},
+            {t: "Tư vấn bằng thư tư vấn (100k)", v: "Thư tư vấn - 100k"},
+            {t: "Tư vấn trực tiếp (Liên hệ trực tiếp 'xưa nay có gì')", v: "Trực tiếp - Liên hệ trực tiếp"}
+        ]
+    };
+
+    function updateMuc3() {
+        const m1 = document.getElementById('muc1').value;
+        const s3 = document.getElementById('section-muc3');
+        const sel3 = document.getElementById('muc3');
+        const priceBox = document.getElementById('priceDisplay');
+
+        sel3.innerHTML = '<option value="">-- Chọn gói --</option>';
+        priceBox.classList.add('hidden');
+
+        if (!m1) { s3.classList.add('hidden'); return; }
+        
+        s3.classList.remove('hidden');
+        muc3Data[m1].forEach(item => {
+            let opt = document.createElement('option');
+            opt.value = item.v;
+            opt.innerHTML = item.t;
+            sel3.appendChild(opt);
+        });
+    }
+
+    function checkPrice() {
+        const val = document.getElementById('muc3').value;
+        const box = document.getElementById('priceDisplay');
+        const txt = document.getElementById('priceValue');
+
+        if (!val) { box.classList.add('hidden'); return; }
+        box.classList.remove('hidden');
+        txt.innerHTML = val.includes("Liên hệ") ? '<span style="color:red">Liên hệ trực tiếp "xưa nay có gì"</span>' : '<span style="color:green">' + val + '</span>';
+    }
+
+    // Xử lý gửi form bằng AJAX để không bị chuyển trang
+    var form = document.getElementById("legalForm");
+    async function handleSubmit(event) {
+      event.preventDefault();
+      var status = document.getElementById("status");
+      var data = new FormData(event.target);
+      fetch(event.target.action, {
+        method: form.method,
+        body: data,
+        headers: { 'Accept': 'application/json' }
+      }).then(response => {
+        if (response.ok) {
+          status.innerHTML = "Cảm ơn quý khách đã chọn dịch vụ, chúng tôi sẽ liên hệ trong vòng 2 tiếng. Trân trọng.";
+          status.style.color = "#2e7d32";
+          form.reset();
+          form.style.display = "none";
+        } else {
+          status.innerHTML = "Có lỗi xảy ra, vui lòng thử lại!";
+          status.style.color = "red";
+        }
+      }).catch(error => {
+        status.innerHTML = "Có lỗi kết nối!";
+        status.style.color = "red";
+      });
+    }
+    form.addEventListener("submit", handleSubmit)
+</script>
+
+</body>
+</html>
